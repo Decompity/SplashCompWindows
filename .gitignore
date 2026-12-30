@@ -1,0 +1,6 @@
+﻿build/
+*.exe
+*.wua
+diag/
+save/
+*.log

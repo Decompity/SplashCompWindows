@@ -1,0 +1,39 @@
+{
+  "version": 3,
+  "cmakeMinimumRequired": {
+    "major": 3,
+    "minor": 21,
+    "patch": 0
+  },
+  "configurePresets": [
+    {
+      "name": "windows-msvc-ninja",
+      "displayName": "Windows x64 - MSVC 2022, Ninja, vcpkg",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/windows-msvc",
+      "toolchainFile": "$env{VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "VCPKG_TARGET_TRIPLET": "x64-windows",
+        "NWIIU_BUILD_STUDIO": "OFF"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "windows-msvc-core",
+      "configurePreset": "windows-msvc-ninja",
+      "targets": [
+        "nwiiu_analyzer",
+        "nwiiu-analyze",
+        "nwiiu_runtime",
+        "nwiiu-run",
+        "nwiiu-recompile",
+        "nwiiu_windows_frontend_compile",
+        "env_profile_test",
+        "splash_input_bindings_test",
+        "windows_frontend_smoke_test"
+      ]
+    }
+  ]
+}

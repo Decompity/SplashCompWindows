@@ -1,0 +1,19 @@
+{
+  "name": "splashcomp",
+  "version-string": "0.1.0",
+  "dependencies": [
+    "openssl",
+    {
+      "name": "sdl3",
+      "features": [
+        "vulkan"
+      ],
+      "platform": "windows"
+    },
+    "shaderc",
+    "spirv-cross",
+    "spirv-tools",
+    "zlib",
+    "zstd"
+  ]
+}

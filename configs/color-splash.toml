@@ -1,0 +1,188 @@
+# Paper Mario: Color Splash (Wii U) game profile.
+#
+# Minimal profile: the title id pins the target but no SHA-256 or entry point is
+# enforced yet, so any dump of the game loads. Game-specific behaviour belongs
+# here or in the runtime environment below, not hard-coded in the runtime.
+project_name  = "Paper Mario: Color Splash"
+target_prefix = "paper-mario-color-splash"
+
+[target]
+sha256   = ""
+title_id = "000500001F600B00"
+
+[generator]
+# Defaults for nwiiu-recompile code flavours (cschain F2/F3, 2026-12-05). The
+# normal generate command (`nwiiu-recompile --config configs/color-splash.toml`)
+# picks these up; `--no-chain-blocks` / `--no-batch-accounting` generate the
+# plain output for comparisons. chain_blocks adds guarded block-to-block tail
+# calls, used only with NWIIU_BLOCK_CHAIN=1 / NWIIU_NATIVE_CHAIN=2 (both set by
+# NWIIU_PROFILE=color-splash-fast); batch_accounting adds the pc/instruction
+# count once per block (exact on faults). A runner generated without them works
+# with every profile: the two env switches then do nothing.
+chain_blocks     = true
+batch_accounting = true
+lean_guard      = true   # pm19: one-global chain guard (USER-approved 12-07; docs/env.md; --no-lean-guard generates without)
+
+[hle_hooks]
+# Inlined LZ11 decode loop of the resource loader. Installed with NWIIU_HLE_LZ11=1
+# (native; set by NWIIU_PROFILE=color-splash-fast since hookcov 2026-11-30) or =verify
+# (runs the guest loop too and compares at the exit); unset/0 = not installed. The
+# generator emits patch tests only at these addresses (and the hook's exit), so a
+# module must be regenerated with this profile after a hook is added or moved.
+"0233C76C" = "Lz11Loop(src=r4,skip=8,cur=r30,dst=r29,len=r31,exit=0233CB44)"
+
+# Runtime environment used for Color Splash (the runtime has no per-profile
+# environment support yet, so export these when launching):
+#   NWIIU_DL_PATCH_SHADERS=1   patch display-list shaders (required to render)
+#   NWIIU_IDLE_SKIP=1          skip idle sleeps in virtual time (Apple only;
+#                              leave off on Windows or the title stays on a black boot frame)
+#   NWIIU_SWAP_PACE=1          wall-clock vblank pacing (59.94 Hz grid; GX2SetSwapInterval(n) flips
+#                              every n-th vblank, GX2WaitForVsync waits the host vblank). Default off in
+#                              code; RECOMMENDED for play (the title is 30 fps on console; unpaced the
+#                              recomp runs faster than the console). NWIIU_SWAP_PACE=0 = uncapped
+#                              benchmarking; NWIIU_FPS_CAP=<n> optional extra hard cap;
+#                              NWIIU_SWAP_PACE_STATS=1 logs flips/s + flip-interval histogram.
+#   NWIIU_HOST_THREADS=3     macOS startup: let Cafe workers run during host vblank waits;
+#                              tools/run-color-splash-macos.sh enables this (override with 0).
+#   NWIIU_ASYNC_RENDER=1       optional, async GX2 renderer (default off)
+#   NWIIU_NATIVE_MOVIE=2       optional, native movie path (1 = texture bytes from the
+#                              host frame, 2 = also present the decoded frame directly)
+#   NWIIU_NATIVE_MOVIE_MATRIX=bt601_full   the game's movie shader uses the BT.601
+#                              full-range matrix on video-range data
+#   NWIIU_NATIVE_MOVIE_GAMMA=2.2           and ends in pow(x, 2.2) (measured on box 3)
+#
+# Hardware-renderer correctness gates (all default off, opt-in; pmfix/pmfix2).
+# Title 3D scene and harbour render with this whole set:
+#   NWIIU_RT_FORMATS=1 NWIIU_SAMPLER_STATE=1 NWIIU_TEX_SNORM=1 NWIIU_RASTER_STATE=1
+#   NWIIU_STATE_REGS=1 NWIIU_MRT_ACTIVE=1 NWIIU_DEPTH_SAMPLE_FIX=1 NWIIU_EXPORT_BURST=1
+#   NWIIU_DEPTH_COPY=1 NWIIU_ALPHA_TEST=1 NWIIU_VTX_INT=1
+#   NWIIU_SPI_MAP=1       VS output location = SPI_VS_OUT_ID semantic, PS input i reads
+#                         its SPI_PS_INPUT_CNTL semantic (+ front-face / position inputs)
+#   NWIIU_SHADER_MASK=1   colour export k goes to the k-th enabled CB_SHADER_MASK slot
+#   NWIIU_FETCH4=1        TEX opcode 0x0F = textureGather (shadow lookups)
+#   NWIIU_CUBE=1          cube maps as 6-layer arrays (water / environment lighting)
+#   NWIIU_TEX_SRGB=1      sRGB-typed textures linearised on sampling (needs RT_FORMATS)
+#   NWIIU_TEX_MIPS=1      GPU mip chain for textures the guest gave mips
+#   NWIIU_SCAN_SRGB=1     GX2SetTVBuffer format is sRGB-typed (0x41A): the colour-buffer ->
+#                         scan-buffer copy encodes linear to sRGB (fixes the uniformly dark
+#                         title/harbour; the native movie then skips its own 2.2 power)
+#   NWIIU_COMP_REPLICATE=1  R8 / BC4 textures replicate their channel on selectors G,B,A
+#                         (Latte semantics; fixes the red harbour water). Do NOT use bit 2
+#                         (=3): BC5 alpha-reads-G tints the scene blue.
+# Diagnosed on this title but NOT needed (default off, no visible effect on Color Splash):
+#   NWIIU_MRT_BLEND=1 (per-target blend), NWIIU_MUL_NONIEEE=1 (Latte legacy MUL 0*x=0).
+# Tools (default off): NWIIU_TARGET_DUMP / _PROBE / NWIIU_DRAW_INPUT_DUMP / NWIIU_EXIT_SWAP /
+#   NWIIU_SWAP_LOG, see work/pmrecomp notes.
+
+# Speed gates (default off, opt-in; pmspeed/pmspeed2). Frame-correct (byte-identical frames
+# against the correctness set), harbour 20 -> ~31 swaps/s on an M5. Use on top of the
+# correctness gates above:
+#   NWIIU_GPU_BATCH=2 NWIIU_SHADER_MEMO=1 NWIIU_TRANSLATION_CAP=8192 NWIIU_SCAN_SKIP_DRC=1
+#   NWIIU_BATCH_FLUSH=128  base set
+#   NWIIU_SCAN_ASYNC=1     fenced async TV scan readback (frame presented one swap late)
+#   NWIIU_VTX_RANGE=1      range-based vertex/index decode (bulk guest reads)
+#   NWIIU_VTX_CACHE=1      cache decoded vertex streams across draws/swaps
+#   NWIIU_SYNTH_FAST=1     front cache for the PM4 display-list shader synth
+#   NWIIU_SCAN_COPY_TABLE=1  per-surface tiled offset table for the guest scan copy
+#   NWIIU_TEX_FAST_DECODE=1  bulk surface read + banded threaded BCn decode (in color-splash-fast)
+#   NWIIU_SHADER_CONTENT_MEMO=1  translation memo keyed by shader content (scene-load spikes; in color-splash-fast)
+#   NWIIU_PREP_DRAW=1     reuse decoded draw geometry by content key (=verify compares; in color-splash-fast)
+#   NWIIU_H264_PREWARM=1  create one VideoToolbox session at boot (movie-start spike at swap ~1000; in color-splash-fast)
+#   NWIIU_TEX_COMP_FAST=1  texture component map fast path (texdec -60 % at scene loads; in color-splash-fast)
+#   NWIIU_TEX_UPLOAD_BATCH=1  staged texture uploads, one batch per submission (plaza max 76 vs 83-87 ms; in color-splash-fast)
+#   NWIIU_MEMCPY_FAST=1    in-place memcpy/memmove/OSBlockMove imports (opt-in; A/B neutral)
+# pmspeed3 additions (frame-identical; harbour 31.6 -> ~34.8 swaps/s on an M5):
+#   NWIIU_HEAP_MIRROR_DELTA=1  expanded-heap mirror rewrites only the touched block headers
+#   NWIIU_VTX_CACHE_FAST=1     vertex-stream signature = zero-copy hash of the interleaved
+#                              span, shared by all attributes of a buffer per swap
+#   NWIIU_TEX_SIG_FAST=1       (optional, ~neutral on paged memory) texture signature reads
+#                              the sampled words in place instead of copying the texture
+
+# pmgame (gameplay; frame-correct, fixes scribbled/hatched Mario, Peach, Toad). REQUIRED in the
+# recommended set: without it characters flicker (z-fight hatching changes every frame, pmflick).
+# Dump tools: NWIIU_FRAME_DUMP_FROM/_TO swap window, NWIIU_FRAME_DUMP_CROP=x,y,w,h.
+#   NWIIU_POS_INVARIANT=2  invariant gl_Position + invariant FP math in VERTEX shaders only.
+#                          The depth pre-pass and the G-buffer pass (depth EQUAL/LEQUAL) use two
+#                          vertex shaders whose position must round bit-identically; without it
+#                          the layered paper-character meshes z-fight (hatching). Mode 1 (all
+#                          stages, WWHD) fixes it too but costs ~10 % swap rate (35 -> 31).
+#   NWIIU_DISCARD_FRAGDEPTH=1  pixel shaders that can discard (alpha test / KILL) write
+#                          gl_FragDepth = gl_FragCoord.z. On Metal the fixed-function test of a
+#                          discarding fragment rejected a bit-equal z under LEQUAL, so the
+#                          alpha-tested G-buffer pass failed over the depth pre-pass: black
+#                          Toad/Mario/Peach silhouettes (pm-silhouette 2026-11-28). Bias / early-
+#                          test / state rules do not fix it; only a shader depth write on the
+#                          colour pass does, and that turns off early depth/HSR for the draw.
+#   NWIIU_DISCARD_FRAGDEPTH_PS=d0ca8833446d8862  restricts the write to these PS content hashes
+#                          (FNV-1a 64 of the Latte PS bytes; NWIIU_FRAGDEPTH_LOG=1 prints
+#                          PS-HASH addr= hash=). All discarding PS: 19.6 fps; character PS only:
+#                          30.0 fps, GPU 62 % (gate off 60 %), harbour + Plaza coloured.
+#   NWIIU_LATTE_TRIG_TURNS=1  (in the profile) Latte SIN/COS in turns, as in Cemu; =0 = old radians form.
+#   NWIIU_GPU_BACKEND=metal  direct SDL_GPU Metal (default in the profile); =vulkan = MoltenVK.
+#   NWIIU_ALPHA_FOLD=1     (in the profile, USER 2026-11-28) the alpha-test discard becomes a SPIR-V
+#                          spec constant folded to false for draws whose alpha test is off/ALWAYS:
+#                          GPU 61-62 % -> 50 % at 30 fps (b2 harbour), characters stay coloured with
+#                          the PS list, frames differ from list-only at run-to-run noise level.
+# pmgmem (guest memory speedups; frame-identical, 114/114 frames, footprint +0.1 GB;
+# box 3 M5, harbour, NWIIU_POS_INVARIANT=2 in every arm: 34.0 ref / 35.0 gates off):
+#   NWIIU_GMEM_FAST=1      RECOMMENDED. 4 GiB arena + per-page attribute table, inline guest
+#                          loads/stores; partial/untouched/permission/watched pages keep the
+#                          slow path (GuestFault unchanged). 35.0 -> 39.0 swaps/s.
+#   NWIIU_SCAN_GUEST_LAZY=1  opt-in. Defers the guest scan-buffer write until GX2GetLastFrame /
+#                          SetTV/DRCBuffer / readback. Does not detect guest CPU reads of the
+#                          scan buffer. Needs NWIIU_SCAN_COPY_TABLE=1.
+#   NWIIU_VTX_VIEW=1       opt-in. Shared vertex-cache views instead of per-draw copies.
+#   With GMEM_FAST + SCAN_GUEST_LAZY + VTX_VIEW: 40.8 swaps/s (lazy+view ~ +1.8, mostly view).
+#   NWIIU_POS_INVARIANT=2 (above) stays required for the speed set; all numbers include it.
+#   Scripted pad for tests: NWIIU_PAD_SCRIPT lines "<swap> A+LSR <frames>", LSU/LSD/LSL/LSR = left stick.
+#
+# pmload (loading card, resolution, MetalFX; all default off, see work/pmrecomp/pmload-2026-11-25.md):
+#   NWIIU_LOAD_OVERLAY=1   loading card instead of a frame the game could not draw (draws that fell
+#                          back to the 2D software path, pending shader builds, no TV scan-out, a
+#                          long swap stall); NWIIU_LOAD_TITLE="PAPER MARIO" sets the heading.
+#   NWIIU_RES_SCALE=2 NWIIU_RES_SCALE_TARGETS=1280x720   scene targets (colour, G-buffer, depth) at
+#                          2x, viewport/scissor scaled, guest readbacks reduced to 1x; the GamePad
+#                          target (854x480), shadow maps and half-res effect targets stay 1x.
+#   NWIIU_UPSCALE=metalfx NWIIU_UPSCALE_SCALE=2   MetalFX spatial upscale of the presented TV frame
+#                          (mutually exclusive with RES_SCALE; RES_SCALE wins). IN THE PROFILE since
+#                          pm-mfx 2026-11-28 (USER): b2 harbour with ALPHA_FOLD, 150 s: MetalFX 2x 30.0 fps,
+#                          GPU 50 %, idle 14.3 ms/flip; native RES_SCALE=2 23.9 fps, GPU 100 %, idle 6.7;
+#                          1x 30.0 fps, GPU 50 %, idle 18.3. NWIIU_UPSCALE=off = 1x present.
+#   NWIIU_UPSCALE_ZEROCOPY=1 NWIIU_UPSCALE_SHARPEN=0.3   IN THE PROFILE (pm-mfx 2026-11-28): MetalFX
+#                          writes an IOSurface ring the SDL renderer samples (no 2x readback/upload;
+#                          copy path if unavailable) + our clamped 4-neighbour sharpen. b2 harbour:
+#                          30.0 fps, idle 16.9 ms/flip (copy path 14.3), MetalFX 1.40 ms (copy 2.69).
+#                          NWIIU_UPSCALE_ZEROCOPY=0 / NWIIU_UPSCALE_SHARPEN=0 turn them off.
+
+# Static shader scanner (nwiiu_shader_scan; csshaderlist task 1 adds the gfd container). Without this section the scanner
+# refuses to run for a title. Color Splash ships NW4F 3.5 shader archives
+# (LZ11-wrapped *.bfsha.lz) whose stages are PM4 display lists, i.e. the same
+# decode path the runtime uses (NWIIU_DL_PATCH_SHADERS=1) -> key_path "pm4_dl".
+[shader_scan]
+containers = ["nw4f_bfsha", "gfd", "rpx_gfd"]
+roots = ["content/shaders", "content/Effect"]
+compression = ["lz11_wrapped", "none"]
+# gfd: the particle packs embed GX2 shader structs ("Gfx2" blocks); their key words
+# are the struct words (the runtime's GX2SetVertexShader path), not display lists.
+# rpx_gfd: static GX2 shader structs linked into code/*.rpx (one 336-byte vertex shader).
+extensions = ["ptcl"]
+key_path = "pm4_dl"
+skip_streamout = true
+max_vs_signatures_per_program = 8
+
+# Shipped shader list (csshaderlist S1/S2, docs/games/bringup-shader-list.md).
+# Keys and pipeline state from selected New Game and early-story captures
+# (tools/pm_harvest_pipelines.sh). Used
+# when NWIIU_SHADER_LIST=1 and NWIIU_TITLE_CONFIG names this file (the launcher
+# sets it): the first launch scans the player's dump ([shader_scan] above) and
+# builds every listed pipeline behind the progress card. NWIIU_PREWARM_LIST=0
+# opts out. `allow` is the release-gate allowlist (tools/pm_shadergate.sh).
+# The sidecar next to the list (<list>.nwpr, identities only, room names hashed;
+# tools/pm_harvest_pipelines.sh PM_TIERS) feeds the tiered prewarm
+# (NWIIU_SHADER_PREWARM_PRIORITY=auto in color-splash-fast): the room the save
+# resumes in is built first. No sidecar / unknown room = the ordinary full card.
+[shader_list]
+list       = "configs/color-splash/color-splash.nwpl"
+signatures = "configs/color-splash/color-splash.nwsg"
+gates      = "raster,formats"
+allow      = "configs/color-splash/live-allow.tsv"
