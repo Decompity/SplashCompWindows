@@ -1,0 +1,3 @@
+D:/SplashComp/build/windows-launcher-msvc/CMakeFiles/splashcomp-launcher.dir
+D:/SplashComp/build/windows-launcher-msvc/CMakeFiles/ALL_BUILD.dir
+D:/SplashComp/build/windows-launcher-msvc/CMakeFiles/ZERO_CHECK.dir

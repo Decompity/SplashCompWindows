@@ -1,0 +1,10 @@
+^D:\SPLASHCOMP\BUILD\WINDOWS-LAUNCHER-AUTO-WUA\CMAKEFILES\B349B5BEBBAA31DA8A2F9378E2CC775D\GENERATE.STAMP.RULE
+setlocal
+"C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe" -SD:/SplashComp/tools/windows-launcher -BD:/SplashComp/build/windows-launcher-auto-wua --check-stamp-list CMakeFiles/generate.stamp.list --vs-solution-file D:/SplashComp/build/windows-launcher-auto-wua/SplashCompLauncher.sln
+if %errorlevel% neq 0 goto :cmEnd
+:cmEnd
+endlocal & call :cmErrorLevel %errorlevel% & goto :cmDone
+:cmErrorLevel
+exit /b %1
+:cmDone
+if %errorlevel% neq 0 goto :VCEnd

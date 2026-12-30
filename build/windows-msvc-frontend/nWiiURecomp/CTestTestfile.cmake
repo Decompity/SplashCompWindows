@@ -1,0 +1,36 @@
+# CMake generated Testfile for 
+# Source directory: D:/SplashComp/nWiiURecomp
+# Build directory: D:/SplashComp/build/windows-msvc-frontend/nWiiURecomp
+# 
+# This file includes the relevant testing commands required for 
+# testing this directory and lists subdirectories to be tested as well.
+add_test([=[native_test]=] "D:/SplashComp/build/windows-msvc-frontend/nWiiURecomp/native_test.exe")
+set_tests_properties([=[native_test]=] PROPERTIES  _BACKTRACE_TRIPLES "D:/SplashComp/nWiiURecomp/CMakeLists.txt;38;add_test;D:/SplashComp/nWiiURecomp/CMakeLists.txt;0;")
+add_test([=[chain_test]=] "D:/SplashComp/build/windows-msvc-frontend/nWiiURecomp/chain_test.exe")
+set_tests_properties([=[chain_test]=] PROPERTIES  _BACKTRACE_TRIPLES "D:/SplashComp/nWiiURecomp/CMakeLists.txt;48;add_test;D:/SplashComp/nWiiURecomp/CMakeLists.txt;0;")
+add_test([=[chain_batch_test]=] "D:/SplashComp/build/windows-msvc-frontend/nWiiURecomp/chain_batch_test.exe")
+set_tests_properties([=[chain_batch_test]=] PROPERTIES  _BACKTRACE_TRIPLES "D:/SplashComp/nWiiURecomp/CMakeLists.txt;63;add_test;D:/SplashComp/nWiiURecomp/CMakeLists.txt;0;")
+add_test([=[chain_lean_test]=] "D:/SplashComp/build/windows-msvc-frontend/nWiiURecomp/chain_lean_test.exe")
+set_tests_properties([=[chain_lean_test]=] PROPERTIES  _BACKTRACE_TRIPLES "D:/SplashComp/nWiiURecomp/CMakeLists.txt;78;add_test;D:/SplashComp/nWiiURecomp/CMakeLists.txt;0;")
+add_test([=[runner_cli_test]=] "D:/SplashComp/build/windows-msvc-frontend/nWiiURecomp/runner_cli_test.exe")
+set_tests_properties([=[runner_cli_test]=] PROPERTIES  _BACKTRACE_TRIPLES "D:/SplashComp/nWiiURecomp/CMakeLists.txt;85;add_test;D:/SplashComp/nWiiURecomp/CMakeLists.txt;0;")
+add_test([=[project_generator_test]=] "D:/SplashComp/build/windows-msvc-frontend/nWiiURecomp/project_generator_test.exe")
+set_tests_properties([=[project_generator_test]=] PROPERTIES  _BACKTRACE_TRIPLES "D:/SplashComp/nWiiURecomp/CMakeLists.txt;92;add_test;D:/SplashComp/nWiiURecomp/CMakeLists.txt;0;")
+add_test([=[recompile_cli_test]=] "D:/SplashComp/build/windows-msvc-frontend/nWiiURecomp/recompile_cli_test.exe")
+set_tests_properties([=[recompile_cli_test]=] PROPERTIES  ENVIRONMENT "PKG_CONFIG_PATH=/pkgconfig" _BACKTRACE_TRIPLES "D:/SplashComp/nWiiURecomp/CMakeLists.txt;102;add_test;D:/SplashComp/nWiiURecomp/CMakeLists.txt;0;")
+add_test([=[shader_yaz0_test]=] "D:/SplashComp/build/windows-msvc-frontend/nWiiURecomp/shader_yaz0_test.exe")
+set_tests_properties([=[shader_yaz0_test]=] PROPERTIES  _BACKTRACE_TRIPLES "D:/SplashComp/nWiiURecomp/CMakeLists.txt;114;add_test;D:/SplashComp/nWiiURecomp/CMakeLists.txt;117;add_shader_test;D:/SplashComp/nWiiURecomp/CMakeLists.txt;0;")
+add_test([=[shader_sarc_test]=] "D:/SplashComp/build/windows-msvc-frontend/nWiiURecomp/shader_sarc_test.exe")
+set_tests_properties([=[shader_sarc_test]=] PROPERTIES  _BACKTRACE_TRIPLES "D:/SplashComp/nWiiURecomp/CMakeLists.txt;114;add_test;D:/SplashComp/nWiiURecomp/CMakeLists.txt;118;add_shader_test;D:/SplashComp/nWiiURecomp/CMakeLists.txt;0;")
+add_test([=[shader_gfd_test]=] "D:/SplashComp/build/windows-msvc-frontend/nWiiURecomp/shader_gfd_test.exe")
+set_tests_properties([=[shader_gfd_test]=] PROPERTIES  _BACKTRACE_TRIPLES "D:/SplashComp/nWiiURecomp/CMakeLists.txt;114;add_test;D:/SplashComp/nWiiURecomp/CMakeLists.txt;119;add_shader_test;D:/SplashComp/nWiiURecomp/CMakeLists.txt;0;")
+add_test([=[shader_sharcfb_test]=] "D:/SplashComp/build/windows-msvc-frontend/nWiiURecomp/shader_sharcfb_test.exe")
+set_tests_properties([=[shader_sharcfb_test]=] PROPERTIES  _BACKTRACE_TRIPLES "D:/SplashComp/nWiiURecomp/CMakeLists.txt;114;add_test;D:/SplashComp/nWiiURecomp/CMakeLists.txt;120;add_shader_test;D:/SplashComp/nWiiURecomp/CMakeLists.txt;0;")
+add_test([=[shader_walk_test]=] "D:/SplashComp/build/windows-msvc-frontend/nWiiURecomp/shader_walk_test.exe")
+set_tests_properties([=[shader_walk_test]=] PROPERTIES  _BACKTRACE_TRIPLES "D:/SplashComp/nWiiURecomp/CMakeLists.txt;114;add_test;D:/SplashComp/nWiiURecomp/CMakeLists.txt;121;add_shader_test;D:/SplashComp/nWiiURecomp/CMakeLists.txt;0;")
+add_test([=[shader_identity_test]=] "D:/SplashComp/build/windows-msvc-frontend/nWiiURecomp/shader_identity_test.exe")
+set_tests_properties([=[shader_identity_test]=] PROPERTIES  _BACKTRACE_TRIPLES "D:/SplashComp/nWiiURecomp/CMakeLists.txt;114;add_test;D:/SplashComp/nWiiURecomp/CMakeLists.txt;122;add_shader_test;D:/SplashComp/nWiiURecomp/CMakeLists.txt;0;")
+add_test([=[shader_corpus_test]=] "D:/SplashComp/build/windows-msvc-frontend/nWiiURecomp/shader_corpus_test.exe")
+set_tests_properties([=[shader_corpus_test]=] PROPERTIES  _BACKTRACE_TRIPLES "D:/SplashComp/nWiiURecomp/CMakeLists.txt;114;add_test;D:/SplashComp/nWiiURecomp/CMakeLists.txt;123;add_shader_test;D:/SplashComp/nWiiURecomp/CMakeLists.txt;0;")
+add_test([=[shader_corpus_gate_test]=] "D:/SplashComp/build/windows-msvc-frontend/nWiiURecomp/shader_corpus_gate_test.exe")
+set_tests_properties([=[shader_corpus_gate_test]=] PROPERTIES  _BACKTRACE_TRIPLES "D:/SplashComp/nWiiURecomp/CMakeLists.txt;114;add_test;D:/SplashComp/nWiiURecomp/CMakeLists.txt;124;add_shader_test;D:/SplashComp/nWiiURecomp/CMakeLists.txt;0;")

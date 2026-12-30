@@ -1,0 +1,12 @@
+env_profile_test 3 0.00829797
+splash_input_bindings_test 2 0.0175378
+hash_test 2 0.00778775
+memory_test 2 0.0155481
+memory_test_gmem_arena 2 0.355247
+memory_test_gmem_1 2 0.00898165
+sdl_controller_test 2 0.0600796
+sdl_input_e2e_test 2 1.20072
+sdl_present_geometry_test 2 0.0124809
+windows_frontend_smoke_test 2 0.223189
+shader_optimizer_render_test 1 0.577912
+---

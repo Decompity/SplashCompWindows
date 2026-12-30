@@ -1,6 +1,7 @@
-﻿build/
-*.exe
-*.wua
+﻿*.wua
 diag/
 save/
 *.log
+build/windows-msvc/vcpkg_installed/
+build/windows-msvc-frontend/vcpkg_installed/
+build/windows-frontend/vcpkg_installed/

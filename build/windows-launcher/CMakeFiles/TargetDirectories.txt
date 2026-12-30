@@ -1,0 +1,3 @@
+D:/SplashComp/build/windows-launcher/CMakeFiles/splashcomp-launcher.dir
+D:/SplashComp/build/windows-launcher/CMakeFiles/edit_cache.dir
+D:/SplashComp/build/windows-launcher/CMakeFiles/rebuild_cache.dir
